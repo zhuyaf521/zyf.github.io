@@ -1,0 +1,2296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>世界是个大草台班子</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            background-color: #f0f4f8;
+            border-bottom: 1px solid #e0e6ed;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4b6cb7;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .question-container {
+            padding: 25px;
+        }
+        
+        .question-number {
+            font-size: 16px;
+            color: #4b6cb7;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .options {
+            margin-bottom: 25px;
+        }
+        
+        .option {
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            background-color: #f8f9fa;
+            border: 1px solid #e0e6ed;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            transform: translateY(-2px);
+        }
+        
+        .option.selected {
+            background-color: #d1ecff;
+            border-color: #4b6cb7;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 25px;
+            margin-bottom: 15px;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 25px 25px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        #prev-btn, #next-btn {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+        
+        #jump-btn {
+            background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+            color: white;
+        }
+        
+        #submit-btn {
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+        }
+        
+        #next-question-btn {
+            background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+            color: white;
+            display: none;
+        }
+        
+        button:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e6ed;
+            border-radius: 4px;
+            margin: 20px 25px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        /* 弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4b6cb7;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .question-item {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .question-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .question-item.current {
+            border: 3px solid #4b6cb7;
+        }
+        
+        .question-item.correct {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .question-item.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .question-item.not-attempted {
+            background-color: #e9ecef;
+            color: #6c757d;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+        
+        .legend-color {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 0;
+            }
+            
+            .question-container, .controls, .navigation {
+                padding: 15px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .questions-grid {
+                grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+            }
+            
+            .question-item {
+                width: 40px;
+                height: 40px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>刷题</h1>
+            <p>从入门到放弃</p>
+        </header>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="current-question">1</div>
+                <div class="stat-label">当前题目</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="total-questions">205</div>
+                <div class="stat-label">总题目数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="correct-answers">0</div>
+                <div class="stat-label">答对题数</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="incorrect-answers">0</div>
+                <div class="stat-label">答错题数</div>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="navigation">
+            <button id="prev-btn">上一题</button>
+            <button id="jump-btn">跳转题目</button>
+            <button id="next-btn">下一题</button>
+        </div>
+        
+        <div class="question-container">
+            <div class="question-number" id="question-number">题目 #1</div>
+            <div class="question-text" id="question-text"></div>
+            
+            <div class="options" id="options-container"></div>
+            
+            <div class="feedback" id="feedback"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="submit-btn">提交答案</button>
+            <button id="next-question-btn">下一题</button>
+        </div>
+    </div>
+    
+    <!-- 题目跳转弹窗 -->
+    <div class="modal" id="jump-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">选择题目</h2>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="questions-grid" id="questions-grid">
+                <!-- 题目按钮将通过JS动态生成 -->
+            </div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #d4edda;"></div>
+                    <span>已答对</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #f8d7da;"></div>
+                    <span>已答错</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background-color: #e9ecef;"></div>
+                    <span>未作答</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="border: 2px solid #4b6cb7; background-color: white;"></div>
+                    <span>当前题目</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© zhuyafei</p>
+    </footer>
+
+    <script>
+        // 题库数据
+        const questions = [
+            {
+        number: 1,
+        question: "呼吸道最狭窄处是",
+        options: ["鼻前孔", "鼻后孔", "前庭裂", "声门裂", "喉口"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 2,
+        question: "股动脉位置",
+        options: [
+            "在股三角内由骼外动脉发出",
+            "行于股静脉内侧",
+            "行于股静脉外侧",
+            "行于股神经外侧",
+            "行于股深动脉内侧"
+        ],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 3,
+        question: "肺动脉",
+        options: [
+            "含动脉血",
+            "含静脉血",
+            "与主动脉相通",
+            "开口于左心房",
+            "引血回心脏"
+        ],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 4,
+        question: "关于输卵管的叙述，何项错误",
+        options: [
+            "为精子与卵子结合的场所",
+            "分间质部、峡部、壶腹部、伞部 4 个部分",
+            "伞端有“拾卵”作用",
+            "由浆膜层、黏膜层构成",
+            "黏膜受性激素影响发生周期性变化"
+        ],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 5,
+        question: "臀大肌深面",
+        options: [
+            "无重要神经血管",
+            "坐骨大孔有股神经穿出",
+            "坐骨小孔有坐骨神经穿出",
+            "外下 1/4 象限有闭孔神经",
+            "外上 1/4 象限无重要神经血管"
+        ],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 6,
+        question: "在肘窝处",
+        options: [
+            "肱二头肌肌腱内侧有肱动脉",
+            "肱二头肌肌腱外侧有肱动脉",
+            "肱二头肌肌腱内侧有正中神经",
+            "肱二头肌肌腱浅面无血管",
+            "肱二头肌肌腱深面有肘正中静脉"
+        ],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 7,
+        question: "关于门静脉的描述下列哪项错误",
+        options: [
+            "是肝的营养血管",
+            "起止都是毛细血管",
+            "有属支也有分支",
+            "无功能性静脉瓣",
+            "与上下腔静脉系之间有丰富的侧支吻合"
+        ],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 8,
+        question: "红骨髓不存在于",
+        options: [
+            "胸骨内",
+            "椎骨内",
+            "髂骨内",
+            "肩胛骨内",
+            "成人胫骨内"
+        ],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 9,
+        question: "下述器官中,何者无系膜",
+        options: [
+            "空肠",
+            "回肠",
+            "乙状结肠",
+            "直肠",
+            "横结肠"
+        ],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 10,
+        question: "胆总管由",
+        options: [
+            "左肝管与右肝管汇合而成",
+            "肝总管与胆囊管汇合而成",
+            "左肝管与胆囊管汇合而成",
+            "右肝管与胆囊管汇合而成",
+            "右肝管与肝总管汇合而成"
+        ],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 11,
+        question: "下述器官中,何者不在后纵隔内",
+        options: [
+            "心脏",
+            "气管",
+            "食管",
+            "胸导管",
+            "胸主动脉"
+        ],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 12,
+        question: "下述不是下腔静脉的属支的为",
+        options: [
+            "髂总静脉",
+            "肾静脉",
+            "腰静脉",
+            "肝静脉",
+            "门静脉"
+        ],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 13,
+        question: "某“风心病”病人,全身水肿,胸部 X 光照片心右缘呈弧形扩大。临床诊断:三尖瓣关闭不全,请分析可能是心脏哪部分扩大",
+        options: [
+            "右心房和左心房",
+            "右心室和上腔静脉",
+            "右心房和肺动脉",
+            "右心房",
+            "左心房,右心房和右心室"
+        ],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 14,
+        question: "下述腺体中,哪些是消化腺",
+        options: ["腮腺", "甲状腺", "前列腺", "下颌下腺", "胸腺"],
+        answer: "AD",
+        type: "multiple"
+    },
+    {
+        number: 15,
+        question: "肋膈隐窝(肋膈窦)",
+        options: [
+            "由肋胸膜与膈胸膜反折形成",
+            "在深吸气时因肺的伸入而消失",
+            "是胸膜腔位置最低的部分",
+            "胸水最先见于此处",
+            "前方紧邻肾和肾上腺"
+        ],
+        answer: "ACDE",
+        type: "multiple"
+    },
+    {
+        number: 16,
+        question: "与眼有关的神经包括",
+        options: ["三叉神经", "动眼神经", "展神经", "滑车神经", "面神经"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 17,
+        question: "支配心脏的神经包括",
+        options: ["交感神经", "心脏神经", "膈神经", "副交感神经", "胸腔神经"],
+        answer: "AD",
+        type: "multiple"
+    },
+    {
+        number: 18,
+        question: "小脑损伤的典型体征包括",
+        options: ["眼球震颤", "共济失调", "随意运动丧失", "语言障碍", "意向性震颤"],
+        answer: "ABE",
+        type: "multiple"
+    },
+    {
+        number: 19,
+        question: "躯干骨包括",
+        options: ["髋骨", "锁骨", "肋骨", "胸骨", "椎骨"],
+        answer: "CDE",
+        type: "multiple"
+    },
+    {
+        number: 20,
+        question: "下呼吸道包括",
+        options: ["咽", "喉", "气管", "支气管", "支气管肺内分支"],
+        answer: "CDE",
+        type: "multiple"
+    },
+    {
+        number: 21,
+        question: "维持血浆胶体渗透压的主要蛋白质是",
+        options: ["清蛋白", "脂蛋白", "糖蛋白", "免疫球蛋白", "金属结合蛋白"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 22,
+        question: "测定肺换气效率的较好指标是",
+        options: ["潮气量", "肺活量", "时间肺活量", "通气／血流比值", "肺扩散容量"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 23,
+        question: "某人的红细胞与 B 型血血清凝聚,而其血清与B 型血的红细胞不凝聚,此人血型为",
+        options: ["A 型", "B 型", "O 型", "AB 型", "X 型"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 24,
+        question: "人体内最重要的消化液是",
+        options: ["唾液", "胃液", "胆汁", "胰液", "肠液"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 25,
+        question: "消化道平滑肌的一般特性为",
+        options: ["对电刺激敏感", "对机械牵拉不敏感", "无紧张性", "伸展性很小", "有自动节律性"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 26,
+        question: "大量饮清水后尿量增多,主要是由于",
+        options: ["肾小球滤过率增高", "血浆胶体渗透压降低", "抗利尿激素分泌降低", "醛固酮分泌降低", "囊内压降低"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 27,
+        question: "心室肌的前负荷是指",
+        options: ["右心房压力", "等容收缩期心室内压", "射血期心室内压", "心室舒张末期压", "大动脉血压"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 28,
+        question: "影响红细胞核成熟的主要因素是",
+        options: ["甘氨酸", "Fe2+", "珠蛋白", "四氢叶酸", "清蛋白"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 29,
+        question: "促胃液素的生理作用中，下述哪项是错误的",
+        options: [
+            "刺激胃粘膜细胞增殖",
+            "刺激胃粘膜细胞分泌盐酸与胃蛋白酶原",
+            "刺激胃窦与肠运动",
+            "刺激胰液,胆汁分泌",
+            "刺激幽门括约肌收缩"
+        ],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 30,
+        question: "左心室的后负荷是指",
+        options: ["收缩期心室内压", "等容收缩期心室内极", "射血期心室内压", "心室舒张末期压", "主动脉血压"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 31,
+        question: "决定血浆胶体渗透压的主要物质是",
+        options: ["球蛋白", "脂蛋白", "糖蛋白", "补体", "清蛋白"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 32,
+        question: "下述钾的生理功能中，哪项是错误的",
+        options: ["参与细胞内糖和蛋白质的代谢", "高钾使神经肌肉兴奋性降低", "参与静息电位的形成", "高钾抑制心肌收缩", "维持细胞内的渗透压"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 33,
+        question: "胃次全切除的病人引起贫血与下列哪些因素有关",
+        options: ["Fe2+", "维生素 B2", "维生素 B12", "维生素 E", "内因子"],
+        answer: "CE",
+        type: "multiple"
+    },
+    {
+        number: 34,
+        question: "糖皮质激素的生理作用有",
+        options: ["促进蛋白质分解", "使淋巴细胞减少", "升高血糖", "使胃酸和胃蛋白酶增加", "刺激Ⅱ型肺泡细胞产生二软脂酰卵磷脂"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 35,
+        question: "瞳孔反射的特点是",
+        options: ["强光时瞳孔缩小，弱光时瞳孔变化不大", "光照一侧瞳孔时，两侧瞳孔都缩小", "看近物时，瞳孔扩大", "看近物时，晶状体前凸", "看近物时，副交感神经兴奋"],
+        answer: "BDE",
+        type: "multiple"
+    },
+    {
+        number: 36,
+        question: "使瞳孔缩小的因素是",
+        options: ["肾上腺素", "视近物", "副交感神经兴奋", "阿托品", "有机磷农药"],
+        answer: "BCE",
+        type: "multiple"
+    },
+    {
+        number: 37,
+        question: "用已知A 型血与待测者血做交叉配血,若主反应凝聚,次反应不凝聚,待测者血型可能为",
+        options: ["AB 型", "O 型", "A1 型", "B 型", "A2 型"],
+        answer: "BE",
+        type: "multiple"
+    },
+    {
+        number: 38,
+        question: "影响血钙水平的激素为",
+        options: ["降钙素", "1,25(OH)2D3", "胰岛素", "11-去氧皮质酮", "甲状旁腺激素"],
+        answer: "ABE",
+        type: "multiple"
+    },
+    {
+        number: 39,
+        question: "心室充盈期包括",
+        options: ["等容舒张期", "快速充盈期", "减慢充盈期", "心房舒张期", "心房收缩期"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 40,
+        question: "体动脉压持续升高可能由下列哪些因素引起",
+        options: ["心钠素分泌过多", "醛固酮分泌过多", "肾素分泌过多", "左心室肥大", "慢性呼吸衰竭引起的低氧"],
+        answer: "BC",
+        type: "multiple"
+    },
+    {
+        number: 41,
+        question: "下列哪一类水,电解质紊乱容易出现口渴、尿少",
+        options: ["低渗性脱水", "高渗性脱水", "等渗性脱水", "水中毒", "高钾血症"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 42,
+        question: "水肿是指",
+        options: ["细胞内液过多", "淋巴管内液过多", "组织间隙液体过多", "血管内液体过多", "水在体内潴留"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 43,
+        question: "癌来源于",
+        options: ["结缔组织", "脂肪组织", "肌肉组织", "上皮组织", "腺体组织"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 44,
+        question: "下列哪项最符合心力衰竭的概念",
+        options: ["心排血量不能满足机体的需要", "心脏每搏输出量降低", "静脉回心血量超过心排血量", "心功能障碍引起大小循环充血", "全身性水肿的综合征"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 45,
+        question: "呼吸衰竭通常是由于",
+        options: ["内呼吸功能障碍", "外呼吸功能障碍", "血液携带,运输氧障碍", "二氧化碳排出功能障碍", "呼吸系统病变造成机体缺氧"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 46,
+        question: "某溃疡病并发幽门梗阻病人，因反复呕吐入院 ， 血 气 分 析 结 果 为 ： pH7.49 ， PaCO₂ 48mmHg,HCO₃ ⁻ 36mmol/L，该病人应诊断为",
+        options: ["呼吸性碱中毒", "呼吸性酸中毒", "代谢性酸中毒", "代谢性碱中毒", "混合性酸碱中毒"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 47,
+        question: "氧疗对哪种缺氧效果最好",
+        options: ["血液性缺氧", "低张性缺氧", "循环性缺氧", "组织性缺氧", "混合性缺氧"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 48,
+        question: "DIC 最主要的病理特征是",
+        options: ["大量微血栓形成", "凝血功能失常", "纤溶过程亢进", "凝血物质大量消耗", "溶血性贫血"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 49,
+        question: "下述哪项最符合急性肾衰竭的概念",
+        options: ["肾脏内分泌功能急剧障碍", "肾脏泌尿功能急剧障碍", "肾脏排泄废物能力急剧降低", "肾脏排酸保碱能力急剧降低", "肾脏浓缩稀释功能降低"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 50,
+        question: "血清氨基转移酶升高可反映",
+        options: ["肝细胞代谢障碍", "肝细胞受损状况", "肝细胞功能增强", "肝细胞合成酶增多", "肝细胞再生修复"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 51,
+        question: "下述哪项不是代谢性酸中毒的血气特点",
+        options: ["SB 降低", "AB 降低", "BB 降低", "BE 正值增大", "PaCO₃ 代偿性降低"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 52,
+        question: "成人体温每升高 1℃,心率平均每分钟约增加",
+        options: ["5 次", "小于 10 次", "10~20 次", "24 次", "20 次"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 53,
+        question: "严重低钾血症病人导致死亡的主要原因是",
+        options: ["肾衰竭", "肠麻痹", "心肌收缩性减弱", "心肌自律性增高", "呼吸肌麻痹"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 54,
+        question: "高渗性脱水易出现",
+        options: ["口渴", "休克", "尿少", "脱水热", "皮肤弹性降低"],
+        answer: "ACD",
+        type: "multiple"
+    },
+    {
+        number: 55,
+        question: "对血清钾浓度过高者可采取的措施有",
+        options: ["葡萄糖和胰岛素同时静脉注射", "腹膜透析", "阳离子交换树脂灌肠或口服", "补充钙剂使细胞外液 Ca2+增多", "补充钠盐使细胞外液 Na+增多"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 56,
+        question: "肾病综合征产生全身性水肿的主要机制有",
+        options: ["血浆胶体渗透压下降", "醛固酮分泌增多", "肝脏合成清蛋白减少", "抗利尿激素分泌增多", "肾小球滤过率增加"],
+        answer: "ABD",
+        type: "multiple"
+    },
+    {
+        number: 57,
+        question: "内生致热原有",
+        options: ["代谢产物", "干扰素", "内毒素", "白介素 1", "肿瘤坏死因子"],
+        answer: "BDE",
+        type: "multiple"
+    },
+    {
+        number: 58,
+        question: "急性肾衰竭少尿期的主要功能代谢变化有",
+        options: ["少尿或无尿", "水中毒", "氮质血症", "低钾血症", "代谢性酸中毒"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 59,
+        question: "DIC 病人发生出血的机制有",
+        options: ["各种凝血因子大量消耗", "继发性纤溶系统被激活", "大量血小板被消耗", "维生素 K 严重缺乏", "大量 FDP 产生,它有抗凝作用"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 60,
+        question: "导致血浆清蛋白下降的原因有",
+        options: ["肝硬化", "严重营养不良", "肾病综合征", "慢性感染", "恶性肿瘤"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 61,
+        question: "现代医学模式是",
+        options: ["生物医学模式", "生物—心理—社会医学模式", "信息医学模式", "分子生物医学模式"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 62,
+        question: "据估计，2030 年我国老年人口将达到总人口的",
+        options: ["0.1", "0.15", "0.2", "0.25", "0.3"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 63,
+        question: "社区卫生服务的基本任务是",
+        options: [
+            "向本社区居民提供预防、康复和保健服务，为初级卫生保健打下基础",
+            "向本社区居民提供预防、医疗、健康保健服务及解决民事纠纷",
+            "向本社区居民提供户口管理、医疗、预防保健服务",
+            "向本社区居民提供预防、医疗、康复和保健服务，实现基层的初级卫生保健",
+            "向社区老人及妇女儿童提供医疗、健康和保健服务"
+        ],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 64,
+        question: "社区卫生服务的对象是",
+        options: ["老年人、妇女和儿童", "职工和学生", "慢性病人和残疾人", "社区内所有的居住人口", "健康人"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 65,
+        question: "下列哪项是社区卫生服务的特点",
+        options: ["儿童保健", "二级保健", "初级保健", "健康保险", "安全教育"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 66,
+        question: "社区卫生服务的范围包括",
+        options: ["个人、家庭和社区", "门诊和双向转诊", "青少年健康教育", "疾病的预测与预防", "家庭医疗服务"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 67,
+        question: "有关医德监督的方式，下列哪项是错误的",
+        options: ["法律监督", "舆论监督", "群众监督", "领导监督", "自我监督"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 68,
+        question: "诊治伤害现象的划分应不包括",
+        options: ["有意伤害", "可知伤害", "免责伤害", "责任伤害", "可控伤害"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 69,
+        question: "影响和制约医疗水平的因素不包括",
+        options: ["科技发展水平", "医务人员的道德水平", "病人的合作程度", "卫生政策和制度的合理性", "医务人员的技术水平"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 70,
+        question: "有关生命医学伦理学基本原则的描述,错误的是",
+        options: ["不伤害", "保护", "尊重", "公正", "有利"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 71,
+        question: "病人的权利包括",
+        options: ["基本医疗权", "保护隐私权", "要求赔偿权", "要求“安乐死”权", "知情同意权"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 72,
+        question: "根据移植用器官的供者和受者关系,器官移植可分为",
+        options: ["自体移植", "同质移植", "同种移植", "人造器官移植", "异种移植"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 73,
+        question: "衡量记忆力的指标有如下哪些方面",
+        options: ["记忆的敏捷性", "记忆的持久性", "记忆的完整性", "记忆的准确性", "记忆的备用性"],
+        answer: "ABC",
+        type: "multiple"
+    },
+    {
+        number: 74,
+        question: "作为病人,他们的心理需求包括",
+        options: ["需要尊重", "需要接纳和关心", "需要信心", "需要安全", "需要和谐环境,适度活动与刺激"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 75,
+        question: "在 护 患 关 系 中 护 士 扮 演 的 角 色 包 括",
+        options: ["关怀和照顾的提供者角色", "教师角色", "咨询者角色", "病人辩护人角色", "变化促进者角色"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 76,
+        question: "下列何者是抑郁病人的常见表现",
+        options: ["兴趣减退甚至丧失", "无助感", "精神疲劳委靡", "易怒倾向", "自责自罪"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 77,
+        question: "现行的《医疗事故处理条例》，将医疗事故分为",
+        options: ["三级", "五级", "四级", "六级", "三级三等"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 78,
+        question: "吞服强酸、强碱类腐蚀性物质的病员，切忌",
+        options: ["含漱", "洗胃", "导泻", "灌肠", "输液"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 79,
+        question: "对缺氧和二氧化碳潴留同时并存者应",
+        options: ["高浓度给氧为宜", "大流量给氧为宜", "低浓度持续给氧为宜", "低流量间断给氧为宜", "高浓度间断给氧为宜"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 80,
+        question: "若病人不慎咬破体温计， 正确的做法是",
+        options: ["立即洗胃", "饮大量清水", "立即清除口腔玻璃碎屑", "饮大量蛋清水或牛奶", "病情允许时服用高纤维素食物"],
+        answer: "CDE",
+        type: "multiple"
+    },
+    {
+        number: 81,
+        question: "关于排尿的影响因素，正确的选项是",
+        options: ["饮酒、茶后尿量增多", "气温高尿量增多", "前列腺增生引起排尿困难", "情绪紧张引起尿频、尿急", "含钠多的食物可导致尿量减少"],
+        answer: "ACDE",
+        type: "multiple"
+    },
+    {
+        number: 82,
+        question: "正确的取药方法是",
+        options: ["取固体药物时用药匙取", "水剂药摇匀后用量杯取", "液体药量不足 1mL 时用滴管吸取", "油剂用温开水稀释后取", "专用药单独存放单独取用"],
+        answer: "ABCE",
+        type: "multiple"
+   },
+   {
+        number: 83,
+        question: "输液时如药物溢出血管外可以引起组织坏死的药物是",
+        options: ["能量合剂", "25%山梨醇溶液", "5%葡萄糖氯化钠注射液", "青霉素", "去甲肾上腺素"],
+        answer: "BE",
+        type: "multiple"
+    },
+    {
+        number: 84,
+        question: "病人因咳嗽无力而造成排痰不畅，易导致",
+        options: ["心力衰竭", "肺水肿", "肺不张", "呼吸困难", "窒息"],
+        answer: "CDE",
+        type: "multiple"
+    },
+    {
+        number: 85,
+        question: "濒死期病人可出现",
+        options: ["潮式呼吸", "张口呼吸", "点头呼吸", "蝉鸣音呼吸", "浅表呼吸"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 86,
+        question: "接获急诊病人入院的通知后，应完成下列哪些护理工作",
+        options: ["通知医师", "准确急救器材及药物", "安置病人", "配合抢救", "询问病史"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 87,
+        question: "不宜测口温的病人是",
+        options: ["口鼻手术", "昏迷", "婴幼儿", "脱水", "循环衰竭"],
+        answer: "ABC",
+        type: "multiple"
+    },
+    {
+        number: 88,
+        question: "测量血压的注意事项包括",
+        options: ["测量前血压计汞柱在零点", "袖带宽度适宜", "血压计零点和心脏位置在同一水平", "血压计定期检查和校对", "卧位时肱动脉平腋中线"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 89,
+        question: "保留灌肠的目的是",
+        options: ["使用肠道抗菌药，抗感染治疗", "清洁肠道", "镇静、催眠", "稀释肠道内有毒物质", "排出积气"],
+        answer: "AC",
+        type: "multiple"
+    },
+    {
+        number: 90,
+        question: "雾化吸入疗法的目的是",
+        options: ["消炎、镇咳、祛痰", "解除支气管痉挛", "预防呼吸道感染", "湿化呼吸道", "治疗肺癌"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 91,
+        question: "发生溶血反应可能的原因是",
+        options: ["血液储存过久", "血液内加入高渗或低渗的溶液", "血液被细菌污染", "Rh 因子不合", "输入异型血液"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 92,
+        question: "使用吸引器吸痰时，操作者应注意",
+        options: ["检查电压、管道连接和吸引性能", "吸痰管每天更换一次", "为小儿吸痰时负压要小", "储液瓶内的吸出液要及时倾倒", "吸痰器一次吸痰时间不超过 15 秒"],
+        answer: "ACDE",
+        type: "multiple"
+    },
+    {
+        number: 93,
+        question: "临床死亡期的特征为",
+        options: ["神志不清", "心跳呼吸停止", "体温异常", "反射性反应消失", "大小便失禁"],
+        answer: "BD",
+        type: "multiple"
+    },
+    {
+        number: 94,
+        question: "书写交班报告时，白班使用的记录笔是",
+        options: ["红钢笔", "蓝钢笔", "圆珠笔", "铅笔"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 95,
+        question: "书写护理记录单时，晚夜班使用的记录笔是",
+        options: ["红钢笔", "蓝钢笔", "黑钢笔", "圆珠笔", "铅笔"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 96,
+        question: "由护士书写的文件不包括",
+        options: ["体温单", "医嘱记录单", "医嘱本", "病室交班报告", "护理记录单"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 97,
+        question: "质粒是",
+        options: ["染色体外的遗传物质,存在于核质中", "染色体外的遗传物质,存在于胞浆中", "细菌的一种特殊结构", "细菌的基本结构,存在于核质中", "细菌生命活动所必需的物质"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 98,
+        question: "书写危重病人交班报告时，要用红笔在“诊断”的下一行居中标记",
+        options: ["“#”", "“△”", "“○”", "“□”", "“※”"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 99,
+        question: "转抄医嘱时如为免试药物，护士应用蓝钢笔在医嘱单上该条医嘱后标志",
+        options: ["“续用”", "“阴性”", "“不试”", "“免试”", "可不做标志"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 100,
+        question: "护理记录单上记录 24 小时总出入水量用",
+        options: ["红钢笔", "蓝钢笔", "黑钢笔", "圆珠笔", "铅笔"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 101,
+        question: "书写交班报告时，首先书写的是",
+        options: ["危重病人", "新进入病室的病人", "手术病人", "分娩病人", "离开病室的病人"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 102,
+        question: "必须立即执行的医嘱是",
+        options: ["肠溶阿司匹林 0.6 tid", "地高辛 0.25 mg st.", "度冷丁 50 mg im q6h prn", "去痛片 0.5 sos", "低盐饮食"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 103,
+        question: "立即执行的医嘱，在处方开出后多少时间内执行",
+        options: ["15 分钟内", "5 分钟内", "30 分钟内", "60 分钟内", "12 小时内"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 104,
+        question: "不属于病人的生活状况的项目是",
+        options: ["饮食", "睡眠", "排泄", "活动", "情绪"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 105,
+        question: "评估视力时，不规范的描述语是",
+        options: ["正常", "模糊", "减退", "失明", "看不见"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 106,
+        question: "危重病人用护理记录单时，不必使用的记录单是",
+        options: ["三测单", "入院评估单", "护理计划单", "护理措施实施单", "医嘱单"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 107,
+        question: "下列哪一项不属于生命体征观察的内容",
+        options: ["体温", "脉搏", "血压", "呼吸", "神志"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 108,
+        question: "做完青霉素皮试后，其皮试结果除记录在医嘱本上以外，还应记录于",
+        options: ["入院评估单", "三测单", "护理计划单", "护理记录单", "医嘱单"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 109,
+        question: "夜间备用医嘱的失效时间是",
+        options: ["12:00:00", "19:00:00", "次日 7 am", "次日 7 pm", "00:00:00"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 110,
+        question: "日间备用医嘱的失效时间是",
+        options: ["当日 7 pm", "次日 7 pm", "7am", "7prn", "12am"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 111,
+        question: "书写手术病人交班报告时，不要求书写的内容是",
+        options: ["手术名称", "麻醉方式", "生命体征", "手术者姓名", "伤口情况"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 112,
+        question: "评估病人的生活习惯时不包括",
+        options: ["吸烟", "饮酒", "偏食", "忌食", "药物"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 113,
+        question: "书写死亡病人交班报告时，要报告的内容有",
+        options: ["床号", "姓名", "诊断", "简要抢救经过", "死亡时间"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 114,
+        question: "书写危重病人交班报告时应报告",
+        options: ["生命体征", "呕吐", "神志", "瞳孔", "抢救和护理情况"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 115,
+        question: "记录病人的出入水量时， 其出量包括",
+        options: ["呕吐物", "出汗", "大小便", "引流液", "渗出液"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 116,
+        question: "书写产科病人交班报告时，应报告婴儿的情况，包括",
+        options: ["性别", "体重", "哭声", "胎盘", "特殊情况"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 117,
+        question: "下列消毒剂中属中效消毒剂的是",
+        options: ["戊二醛", "过氧乙酸", "氯己定", "臭氧", "聚维酮碘"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 118,
+        question: "以 15%过氧乙酸原液配制 0.3%过氧乙酸100 mL，下列方法中正确的是",
+        options: ["原液稀释 200 倍", "原液 30 mL 加水 70 mL", "原液 20 mL 加水 80 mL", "原液 15 mL 加水 85 mL", "原液 2 mL 加水 98 mL"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 119,
+        question: "关于锐器伤的预防，错误的是",
+        options: ["应立即采取相应的保护措施，清创，对创面进行严格消毒处理", "对发生锐器伤者进行血源性疾病的检查和随访", "被 HBV 阳性病人血液、体液污染了的锐器刺伤，应在 1 周内注射乙型肝炎高效价免疫球蛋白", "被 HBV 阳性病人血液、体液污染的锐器刺伤，应进行血液乙型肝炎标志物检查", "被 HBV 阳性病人血液、体液污染了的锐器刺伤，血液乙型肝炎标志物阴性者按规定接种乙型肝炎疫苗"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 120,
+        question: "传染性非典型肺炎的最主要传播途径是",
+        options: ["经呼吸道飞沫传播", "经消化道传播", "经粪-口途径传播", "接触传播", "虫媒传播"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 121,
+        question: "除灭菌速度快、灭菌效果好、经济、环境污染小的压力蒸汽灭菌法外，目前最常用的低温灭菌方法是",
+        options: ["环氧乙烷灭菌法", "戊二醛浸泡灭菌法", "辐射灭菌法", "过氧乙酸浸泡灭菌法", "微波灭菌法"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 122,
+        question: "关于无菌器械保存液和消毒剂的描述，下列哪项是正确的",
+        options: [
+            "无菌器械保存液应该是无菌的，最多允许检出少量微球菌",
+            "使用中消毒剂细菌总数应≤200 cfu/mL，致病性微生物不得检出",
+            "无菌器械保存液细菌总数应≤5 cfu/mL，致病性微生物不得检出",
+            "使用中消毒剂细菌总数应≤10 cfu/mL，允许检出金黄色葡萄球菌",
+            "使用中消毒剂细菌总数应≤100 cfu/mL，致病性微生物不得检出"
+        ],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 123,
+        question: "医院感染主要发生在",
+        options: ["门诊、急诊病人", "探视者", "医务人员", "住院病人", "陪护人员"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 124,
+        question: "关于地面和拖洗工具的消毒，下列哪项是正确的",
+        options: [
+            "地面应经常用含氯消毒剂拖洗，既能消毒，又能增白",
+            "因为 2%戊二醛是高水平消毒剂，有条件时最好用戊二醛拖地，消毒效果好",
+            "地面应湿式清扫，保持清洁，局部有血迹等污染时局部用消毒剂",
+            "拖洗工具使用后先洗净，再消毒，然后晾干",
+            "检验科的地面每天均需用消毒剂拖洗"
+        ],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 125,
+        question: "属于低水平消毒剂的是",
+        options: ["戊二醛", "过氧乙酸", "聚维酮碘", "洗必泰", "异丙醇"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 126,
+        question: "医院污物的处理原则包括",
+        options: ["防止污染扩散", "分类收集", "分别处理", "少量医疗垃圾可与生活垃圾一同处理", "尽可能采用焚烧处理"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 127,
+        question: "医务人员洗手的指征包括",
+        options: ["接触病人前后", "进行无菌技术操作前后", "带口罩和穿、脱隔离衣前后", "接触血液、体液和被污染的物品前后", "脱手套后"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 128,
+        question: "下列哪些细菌是目前医院感染常见的细菌",
+        options: ["葡萄球菌特别是金黄色葡萄球菌和凝固酶阴性葡萄球菌", "大肠埃希菌", "沙门菌", "铜绿假单胞菌", "肺炎链球菌"],
+        answer: "ABDE",
+        type: "multiple"
+    },
+    {
+        number: 129,
+        question: "关于消毒因子对人体的危害，下述哪些是正确的",
+        options: ["微波对人体无害", "紫外线直接照射可伤害人体皮肤和角膜", "液体消毒剂可以造成人体过敏", "环氧乙烷泄漏不仅对人体直接有毒，还可以发生爆炸", "吸入戊二醛气体对人体有害"],
+        answer: "DCBE",
+        type: "multiple"
+    },
+    {
+        number: 130,
+        question: "经血液、体液传播的病原体包括",
+        options: ["乙型肝炎病毒", "丙型肝炎病毒", "人类免疫缺陷病毒", "麻疹病毒", "疟原虫"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 131,
+        question: "有关医院感染预防与控制的概念，下述哪些是正确的",
+        options: ["部分医院感染是可以预防的", "洗手是预防医院感染的重要措施", "医院感染一定是由于消毒隔离缺陷所致", "内源性医院感染是医院感染的重要原因", "滥用抗菌药物可致二重感染"],
+        answer: "ABDE",
+        type: "multiple"
+    },
+    {
+        number: 132,
+        question: "关于消毒灭菌方法的选择，下述哪些是正确的",
+        options: ["耐热耐湿的物品首选压力蒸汽灭菌法灭菌", "手术器具与物品首选压力蒸汽灭菌法灭菌", "消毒应首选物理方法，不能用物理方法消毒时选择化学消毒方法消毒", "不耐热的物品如各种导管、精密仪器、人工移植物可以选择化学灭菌方法，如环氧乙烷灭菌", "化学灭菌剂浸泡灭菌方便实用，应加以推广"],
+        answer: "ABCD",
+        type: "multiple"
+    },
+    {
+        number: 133,
+        question: "有关护理工作的描述，下述哪些是正确的",
+        options: ["各种治疗、护理、换药操作应按清洁伤口、感染伤口、隔离伤口依次进行", "起封抽吸的各种溶媒超过 36 小时不得使用，最好采用大包装", "无菌物品必须一人一用一灭菌", "灭菌物品提倡使用小包装，无菌棉球或纱布罐一经打开，使用时间不得超过 24 小时", "治疗室、处置室布局合理，清洁区、污染区分区明确"],
+        answer: "ACDE",
+        type: "multiple"
+    },
+    {
+        number: 134,
+        question: "输血可以引起的感染包括",
+        options: ["梅毒", "丙型病毒性肝炎", "弓形虫病", "艾滋病", "巨细胞病毒感染"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 135,
+        question: "属于高度危险物品的有",
+        options: ["手术器械", "心导管", "听诊器", "体温表", "压舌板"],
+        answer: "AB",
+        type: "multiple"
+    },
+    {
+        number: 136,
+        question: "医院应每月对下列哪些科室进行环境卫生学监测",
+        options: ["手术室、供应室无菌区、治疗室、换药室", "重症监护室(ICU)", "产房、母婴室、新生儿病房", "骨髓移植病房、血液病房、血液透析室", "传染病房"],
+        answer: "ABCD",
+        type: "multiple"
+    },
+    {
+        number: 137,
+        question: "有关外科手术切口感染的危险因素的描述，正确的是",
+        options: ["术前住院时间长，感染危险性低", "术前使用抗生素时间长，感染危险性高", "侵入手术切口的细菌毒力强，感染危险性高", "手术部位剃毛比剪毛的感染危险性低", "术前使用抗生素时间短，感染危险性高"],
+        answer: "BC",
+        type: "multiple"
+    },
+    {
+        number: 138,
+        question: "下列消毒剂中哪些能达到灭菌水平",
+        options: ["甲醛", "戊二醛", "含氯消毒剂", "环氧乙烷", "过氧化氢"],
+        answer: "ABDE",
+        type: "multiple"
+    },
+    {
+        number: 139,
+        question: "人体正常菌丛的作用有下列哪几项",
+        options: ["抵制病原菌的入侵", "提高机体免疫力", "合成人体需要的部分维生素", "引起自身感染", "合成抗生素"],
+        answer: "ABCD",
+        type: "multiple"
+    },
+    {
+        number: 140,
+        question: "标准预防的具体措施包括",
+        options: ["视一切血液、体液均有传染性而采取相应措施", "强调病人与医务人员间的双相防护", "接触隔离", "空气隔离", "微粒隔离"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 141,
+        question: "铺备用床时下述哪项不必要",
+        options: ["评估同室病友有无进餐、治疗或换药", "按便于操作的原则折叠好各被单", "按使用先后摆放好各单", "核对床号、姓名", "扫净床上渣屑"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 142,
+        question: "床上擦浴适宜的水温是",
+        options: ["32℃～34℃", "36℃～40℃", "41℃～45℃", "47℃～50℃", "55℃～60℃"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 143,
+        question: "口臭病人应选择的漱口液是",
+        options: ["1%～4%碳酸氢钠溶液", "1%～3%过氧化氢溶液", "0.1%醋酸溶液", "2%～3%硼酸溶液", "0.02%呋喃西林溶液"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 144,
+        question: "接触传染病病人后，关于手消毒错误的叙述是",
+        options: ["双手浸泡于消毒液中，并相互揉搓 2 分钟", "双手浸于消毒液中，并用刷子每只手刷 1 分钟", "用肥皂水、流动水洗两遍", "烘干或擦干双手", "消毒液应每日更换"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 145,
+        question: "取用无菌溶液时，先倒出少量溶液的目的是",
+        options: ["检查瓶口有无裂缝", "冲洗瓶口", "查看溶液的颜色", "检查溶液有无沉淀", "嗅察溶液有无异味"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 146,
+        question: "男，42 岁，发热 2 周，伴进行性贫血，全身乏力，急诊入院。体温 39.2℃，脉搏 98 次/min， B 超检查提示脾大，初诊为亚急性心内膜炎，需做血培养进一步明确诊断。该病人应取血",
+        options: ["2～3 mL", "4～5 mL", "6～8 mL", "10～15 mL", "18～20 mL"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 147,
+        question: "王某，静脉补液 1000 mL，50 滴/min，（输液系数 15）从上午 8 时 20 分开始，估计何时可滴完",
+        options: ["上午 11 时", "中午 12 时 20 分", "下午 1 时 20 分", "下午 2 时", "14:20:00"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 148,
+        question: "进行青霉素皮肤试验前应重点评估的内容是",
+        options: ["用药史和过敏史", "意识状态与合作能力", "目前诊断与病情", "注射局部有无红肿硬结", "目前心理状态与家庭经济状况"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 149,
+        question: "成人通过胃管鼻饲喂食时，其胃管插入的深度为",
+        options: ["15～25 cm", "25～35 cm", "35～45 cm", "45～55 cm", "55～65 cm"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 150,
+        question: "尿蛋白定量测定，尿标本中应加入何种防腐剂",
+        options: ["甲苯", "浓盐酸", "甲醛", "碳酸", "高锰酸钾"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 151,
+        question: "有关生命体征的概念，下列哪项正确",
+        options: ["体温、脉搏、呼吸、血压的总称", "体温、脉搏、呼吸、血压、瞳孔的总称", "体内一切生命活动的总称", "体温、脉搏、呼吸、血压、意识的总称", "体温、脉搏、呼吸、血压和神志的总称"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 152,
+        question: "物理降温后半小时测得的体温记录应",
+        options: ["在降温前的同一纵格内用红点红虚线表示", "在降温前的同一纵格内用红圈红虚线表示", "在降温前的同一纵格内用蓝点蓝圈表示", "在降温前的下一纵格用蓝圈蓝虚线表示", "在降温前的下一纵格用蓝圈红虚线表示"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 153,
+        question: "插胃管时，病人出现呛咳、发绀时，护士应",
+        options: ["嘱病人深呼吸", "立即拔出胃管，重插", "嘱病人做吞咽动作", "让病人休息一会再插", "请病人坚持一下"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 154,
+        question: "膀胱高度膨胀又极度虚弱的病人，首次导尿量不得超过",
+        options: ["100 mL", "500 mL", "1000 mL", "2000 mL", "3000 mL"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 155,
+        question: "乙醇拭浴时头部置冰袋的目的是",
+        options: ["防止感冒", "防止腹泻", "防止血管扩张引起出血", "防止表皮血管收缩、头部充血","预防血压下降"],
+        answer: "D",
+        type: "single"
+        },
+        {
+        number: 156,
+        question: "使用超声雾化器时，水槽中的水温不应超过",
+        options: ["40℃", "50℃", "60℃", "70℃", "80℃"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 157,
+        question: "李某，进行青霉素皮肤试验 5 分钟后突然晕倒在地，面色苍白，呼吸微弱，脉搏细弱，意识丧失。护士首先应",
+        options: ["立即通知医师", "立即给予氧气吸入", "立即肌内注射洛贝林", "立即皮下注射异丙肾上腺素", "立即皮下注射盐酸肾上腺素"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 158,
+        question: "对破伤风抗毒素皮肤试验阳性病人采用脱敏注射的原理是",
+        options: ["促进吞噬细胞对 IgE 的灭活作用", "抑制肥大细胞吸附 IgE", "逐步结合消耗体内的 IgE", "与体内的 IgE 竞争受体", "封闭 IgE，阻断与抗原结合"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 159,
+        question: "张某，在输液过程中突然感到胸部异常不适，随后出现呼吸困难，严重发绀，其最大可能及首要处理是",
+        options: ["肺水肿，停止输液", "空气栓塞，立即左侧卧位", "过敏，皮下注射地塞米松", "心脏病发作，立即遵医嘱用强心药", "低血容量性休克，立即补充血容量"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 160,
+        question: "徒手心肺复苏时胸外心脏按压的部位为",
+        options: ["胸骨中 1/3 与下 1/3 交界处", "心尖部", "剑突下 2 横指处", "胸骨中段", "胸骨左缘"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 161,
+        question: "对芽孢有效的化学消毒剂包括",
+        options: ["过氧乙酸", "环氧乙烷", "聚维酮碘", "碘酊", "乙醇"],
+        answer: "ABD",
+        type: "multiple"
+    },
+    {
+        number: 162,
+        question: "发热程度的划分正确的是",
+        options: ["低热：口温 37.3℃～38.0℃", "中等热：口温 38.1℃～39.0℃", "高热：口温 39.1℃～41.0℃", "超高热：口温 42.0℃以上", "超高热：口温在 41.0℃以上"],
+        answer: "ABCE",
+        type: "multiple"
+    },
+    {
+        number: 163,
+        question: "下列哪些情况不宜选用直肠测体温",
+        options: ["腹泻病人", "直肠癌手术后", "昏迷病人", "婴幼儿", "清洁灌肠后 10 分钟"],
+        answer: "ABE",
+        type: "multiple"
+    },
+    {
+        number: 164,
+        question: "长期卧床病人应注意局部皮肤受压情况，评估要点包括",
+        options: ["皮肤颜色", "皮肤的温度", "皮肤的完整性与病灶情况", "皮肤感觉", "皮肤的清洁度"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 165,
+        question: "下列哪些情况不宜进行热水坐浴",
+        options: ["月经期", "产后 10 日", "妇科手术前", "急性盆腔炎", "会阴部充血水肿"],
+        answer: "ABD",
+        type: "multiple"
+    },
+    {
+        number: 166,
+        question: "铺麻醉床将橡胶单铺于床中部时，上端应距离床头",
+        options: ["30～40 cm", "33～40 cm", "40～45 cm", "45～50 cm", "50～60 cm"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 167,
+        question: "为右上臂受伤的病人穿脱衣服时正确的是",
+        options: ["先脱左侧，先穿左侧", "先脱左侧，先穿右侧", "先脱右侧，先穿右侧", "先脱右侧，先穿左侧", "先脱患侧，后穿患侧"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 168,
+        question: "清洁口腔、预防感染应选择的漱口液是",
+        options: ["生理盐水", "1%～3%过氧化氢溶液", "0.1%醋酸溶液", "1%～4%碳酸氢钠溶液", "复方硼砂溶液"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 169,
+        question: "护理一般传染病病人时，应使用几层纱布口罩",
+        options: ["2～4 层", "4～6 层", "6～8 层", "8～12 层", "12～14 层"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 170,
+        question: "某病人颅内压增高症状明显，医嘱静脉滴注甘露醇 250 mL，30 分钟滴完（系数 15），每分钟应滴",
+        options: ["60 滴", "80 滴", "100 滴", "125 滴", "140 滴"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 171,
+        question: "有机磷中毒的抢救措施是",
+        options: ["迅速清除毒物", "口服中毒者应洗胃", "应用解磷定、阿托品", "预防肺部感染", "注射抗生素"],
+        answer: "ABCD",
+        type: "multiple"
+    },
+    {
+        number: 172,
+        question: "张力性气胸病人",
+        options: ["胸腔抽气后压力不再上升", "肺萎陷轻", "纵隔移位明显", "胸腔压力常呈正压", "常需采用胸腔闭式引流"],
+        answer: "CDE",
+        type: "multiple"
+    },
+    {
+        number: 173,
+        question: "骨龄发育延迟的疾病是",
+        options: ["克汀病", "侏儒症", "佝偻病", "生殖细胞瘤", "肾上腺皮质增生"],
+        answer: "ABC",
+        type: "multiple"
+    },
+    {
+        number: 174,
+        question: "化脓细菌感染时，血常规会出现",
+        options: ["白细胞总数增多", "中性粒细胞中度左移及毒性变化", "嗜酸性粒细胞增加", "淋巴细胞减少", "中性粒细胞增多"],
+        answer: "ABDE",
+        type: "multiple"
+    },
+    {
+        number: 175,
+        question: "乳房出现质硬、固定、边界不清的肿块时，最可能的诊断是",
+        options: ["乳腺癌", "纤维腺瘤", "乳腺小叶增生", "纤维囊性乳腺病", "脂肪瘤"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 176,
+        question: "溺水的抢救原则是",
+        options: ["呼吸心搏停止者进行心肺复苏", "保持呼吸道通畅", "注射破伤风抗毒素", "预防脑水肿", "立即将病人移至空气新鲜、通风良好之处"],
+        answer: "ABD",
+        type: "multiple"
+    },
+    {
+        number: 177,
+        question: "关于口对口的人工呼吸说法正确的是",
+        options: ["适用于现场抢救", "见到胸廓扩张方可有效", "对婴幼儿，则仅对鼻吹气", "吹气时捏紧病人的鼻孔", "吹气时间以约占 1 次呼吸周期的 2/3 为宜"],
+        answer: "ABD",
+        type: "multiple"
+    },
+    {
+        number: 178,
+        question: "急性肺水肿紧急处理时的卧位，下列哪项不正确",
+        options: ["半卧位或坐在靠背椅上", "平卧位", "头低足高位", "俯卧位", "右侧卧位"],
+        answer: "BCD",
+        type: "multiple"
+    },
+    {
+        number: 179,
+        question: "使用电动洗胃机洗胃时应",
+        options: ["注意吸引管通畅", "严禁灌入过多的洗胃液", "接妥地线", "洗胃时正压表不超过 40kPa", "污水瓶内排出液量应予灌注量相等"],
+        answer: "ABCD",
+        type: "multiple"
+    },
+    {
+        number: 180,
+        question: "某病人于输血过程中出现畏寒、寒战，体温40℃，伴头痛、恶心、呕吐，首先考虑是",
+        options: ["发热反应", "超敏反应", "溶血反应", "急性肺水肿", "枸橼酸钠中毒反应"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 181,
+        question: "乙醇拭浴时足下置热水袋的主要目的是",
+        options: ["防止感冒", "促进舒适并减少头部充血", "保暖", "防止体温过低", "防止腹泻"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 182,
+        question: "不保留灌肠时肛管插入的长度为",
+        options: ["2～3 cm", "4～6 cm", "7～10 cm", "10～12 cm", "10～15 cm"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 183,
+        question: "关于灌肠的注意事项，下列哪项不正确",
+        options: ["为病人解除便秘时，液体应保留 5～10 分钟", "为病人降温时，液体的温度宜为 4℃", "保留灌肠宜保留 1 小时以上", "大量不保留灌肠的压力宜为 40 ～ 60 cmH2O", "肝性脑病病人不能用肥皂水灌肠"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 184,
+        question: "少尿是指 24 小时尿量",
+        options: ["<100 mL", "<200 mL", "<300 mL", "<400 mL", "<500 mL"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 185,
+        question: "口服给药的注意事项下列哪项正确",
+        options: ["铁剂、阿司匹林宜饭前服", "止咳糖浆服后宜多饮水", "磺胺类药服后应多饮水", "强心苷类药物服药前季先测血压", "镇静安神药宜清晨空腹服用"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 186,
+        question: "下列注射进针的角度错误的是",
+        options: ["皮内注射针头与皮肤成 5°角", "皮下注射针头与皮肤成 30°～ 40°角", "肌内注射针头与皮肤成 50°～ 60°角", "静脉注射针头与皮肤成 20°～ 25°角", "动脉注射针头与动脉走向成 40°角"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 187,
+        question: "下列皮试液的剂量哪项不正确",
+        options: ["青霉素皮试剂量 20～50U/0.1 mL", "链霉素皮试剂量 25U/0.1 mL", "TAT 皮试剂量 15U/0.1 mL", "细胞色素 C 皮试剂量 0.075mg/0.1 mL", "普鲁卡因皮试剂量 0.25mg/0.1 mL"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 188,
+        question: "下列哪项不是大量快速输血的反应",
+        options: ["心脏负荷过重", "出血倾向", "高血钙", "枸橼酸中毒", "酸碱平衡失调"],
+        answer: "C",
+        type: "single"
+    },
+    {
+        number: 189,
+        question: "大便隐血试验，检查前 3 日内禁食",
+        options: ["牛奶", "豆腐", "淀粉类食物", "猪肝", "高热量饮食"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 190,
+        question: "心肺复苏 A、B、C 中的 A 是指",
+        options: ["胸外心脏按压", "开放呼吸道", "人工呼吸", "止血", "转运病人"],
+        answer: "B",
+        type: "single"
+    },
+    {
+        number: 191,
+        question: "尸冷至与环境温度相同时，一般是在死亡后",
+        options: ["10 小时", "14 小时", "18 小时", "20 小时", "24 小时"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 192,
+        question: "在三测单上用红钢笔纵行在 40℃～42℃相应时间栏内填写的内容，不包括下列哪项",
+        options: ["入院", "出院", "分娩", "抢救", "手术"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 193,
+        question: "病室温度过高时，病人表现为",
+        options: ["闷热、难受", "呼吸道黏膜干燥、咽喉痛", "血压升高、头晕", "多汗、面色潮红", "食欲不振、疲倦"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 194,
+        question: "吸气时脉搏明显减弱或消失称为",
+        options: ["脉搏短绌", "交替脉", "水冲脉", "细脉", "奇脉"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 195,
+        question: "弛张热常见于下列哪些病人",
+        options: ["伤寒", "败血症", "疟疾", "化脓性疾病", "风湿热"],
+        answer: "BDE",
+        type: "multiple"
+    },
+    {
+        number: 196,
+        question: "导致测得的血压高于实际值的因素有",
+        options: ["手臂肱动脉位置低于心脏水平", "手臂肱动脉位置高于心脏水平", "袖带缠得太松", "袖带缠得太紧", "视线低于水银柱的弯月面"],
+        answer: "ACE",
+        type: "multiple"
+    },
+    {
+        number: 197,
+        question: "禁忌用冷敷的部位是",
+        options: ["胸前区", "腹部", "腹股沟", "后颈部", "足心"],
+        answer: "ABDE",
+        type: "multiple"
+    },
+    {
+        number: 198,
+        question: "服药后不宜饮水的口服药是",
+        options: ["川贝枇杷露", "磺胺噻唑", "硝酸甘油片", "甘草合剂", "阿司匹林"],
+        answer: "ACD",
+        type: "multiple"
+    },
+    {
+        number: 199,
+        question: "病人，女，34 岁，风湿性心脏病史 16 年，因感冒、发热住院。医嘱静脉输液，上午 8 点开始输液，每分钟滴速 40 滴，但病人自己嫌滴得太慢，自行调节滴速达 100 滴/min，半小时后病人出现呼吸急促，剧烈咳嗽，痰液呈泡沫血性，不能平卧。护士应采取的正确护理措施是",
+        options: ["立即停止输液", "病人端坐，双腿下垂", "必要时进行四肢轮扎", "给予高流量氧气吸入", "遵医嘱给予强心、利尿、扩血管的药物"],
+        answer: "ABCDE",
+        type: "multiple"
+    },
+    {
+        number: 200,
+        question: "床单位的设备不包括",
+        options: ["床", "床上用品", "床旁桌", "椅子", "输液架"],
+        answer: "E",
+        type: "single"
+    },
+    {
+        number: 201,
+        question: "静脉血的血浆（清）二氧化碳结合力正常值为",
+        options: ["15～20 mmol/L", "20～25 mmol/L", "30～40 mmol/L", "23～27 mmol/L", "40～45 mmol/L"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 202,
+        question: "阿托品禁用于",
+        options: ["青光眼", "感染性休克", "有机磷中毒", "肠痉挛", "虹膜睫状体炎"],
+        answer: "A",
+        type: "single"
+    },
+    {
+        number: 203,
+        question: "炎症的局部基本病变是",
+        options: ["组织细胞的变性坏死", "组织的炎性充血和水肿", "红、肿、热、痛、功能障碍", "变质、渗出、增生", "周围血液中自细胞增多和炎症区白细胞浸润"],
+        answer: "D",
+        type: "single"
+    },
+    {
+        number: 204,
+        question: "运用 131Ⅰ进行甲状腺疾病诊断和治疗的病人，在服药前须注意的主要事项有",
+        options: ["停服若干天含碘类饮食和药物", "检查当日禁食脂餐", "停服抗甲状腺类药物丙基硫氧嘧啶 15 日，甲巯咪唑 1 周", "服药后须多饮水，检查时预先排空小便", "检查前半小时需服过氯酸钾 200～400 mg"],
+        answer: "AC",
+        type: "multiple"
+    },
+    {
+        number: 205,
+        question: "对晕动病所致呕吐有效的药物包括",
+        options: ["苯海拉明", "异丙嗪", "氯丙嗪", "东莨菪碱", "美克洛嗪"],
+        answer: "ABDE",
+        type: "multiple"
+    }
+        ];
+
+        // 状态变量
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let userAnswers = [];
+        let questionStatus = []; // 记录每道题的状态: null=未答, true=正确, false=错误
+
+        // DOM元素
+        const questionNumberElement = document.getElementById('question-number');
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const submitButton = document.getElementById('submit-btn');
+        const nextQuestionButton = document.getElementById('next-question-btn');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const jumpButton = document.getElementById('jump-btn');
+        const currentQuestionElement = document.getElementById('current-question');
+        const totalQuestionsElement = document.getElementById('total-questions');
+        const correctAnswersElement = document.getElementById('correct-answers');
+        const incorrectAnswersElement = document.getElementById('incorrect-answers');
+        const progressElement = document.getElementById('progress');
+        const jumpModal = document.getElementById('jump-modal');
+        const closeModalButton = document.getElementById('close-modal');
+        const questionsGrid = document.getElementById('questions-grid');
+
+        // 初始化
+        function init() {
+            totalQuestionsElement.textContent = questions.length;
+            
+            // 初始化题目状态数组
+            questionStatus = new Array(questions.length).fill(null);
+            
+            loadQuestion(currentQuestionIndex);
+            
+            // 添加事件监听器
+            submitButton.addEventListener('click', checkAnswer);
+            nextQuestionButton.addEventListener('click', loadNextQuestion);
+            prevButton.addEventListener('click', loadPrevQuestion);
+            nextButton.addEventListener('click', loadNextQuestion);
+            jumpButton.addEventListener('click', showJumpModal);
+            closeModalButton.addEventListener('click', closeJumpModal);
+            
+            // 点击弹窗外部关闭弹窗
+            jumpModal.addEventListener('click', (e) => {
+                if (e.target === jumpModal) {
+                    closeJumpModal();
+                }
+            });
+        }
+
+        // 加载题目
+        function loadQuestion(index) {
+            if (index >= questions.length) {
+                // 所有题目已完成
+                showResults();
+                return;
+            }
+            
+            const question = questions[index];
+            questionNumberElement.textContent = `题目 #${question.number}`;
+            questionTextElement.textContent = question.question;
+            
+            // 更新进度
+            currentQuestionElement.textContent = index + 1;
+            progressElement.style.width = `${((index + 1) / questions.length) * 100}%`;
+            
+            // 清空选项容器
+            optionsContainer.innerHTML = '';
+            
+            // 创建选项
+            if (question.type === 'single') {
+                // 单选题
+                question.options.forEach((option, i) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'option';
+                    optionElement.textContent = `${String.fromCharCode(65 + i)}. ${option}`;
+                    optionElement.dataset.value = String.fromCharCode(65 + i);
+                    optionElement.addEventListener('click', () => selectOption(optionElement));
+                    optionsContainer.appendChild(optionElement);
+                });
+            } else {
+                // 多选题
+                question.options.forEach((option, i) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.className = 'option';
+                    optionElement.textContent = `${String.fromCharCode(65 + i)}. ${option}`;
+                    optionElement.dataset.value = String.fromCharCode(65 + i);
+                    optionElement.addEventListener('click', () => toggleOption(optionElement));
+                    optionsContainer.appendChild(optionElement);
+                });
+            }
+            
+            // 恢复之前的选择（如果有）
+            restoreSelections(index);
+            
+            // 重置UI状态
+            feedbackElement.style.display = 'none';
+            feedbackElement.className = 'feedback';
+            submitButton.style.display = 'block';
+            nextQuestionButton.style.display = 'none';
+            
+            // 更新导航按钮状态
+            prevButton.disabled = index === 0;
+            nextButton.disabled = index === questions.length - 1;
+        }
+
+        // 恢复之前的选择
+        function restoreSelections(index) {
+            const userAnswer = userAnswers[index];
+            if (!userAnswer) return;
+            
+            if (questions[index].type === 'single') {
+                // 单选题
+                const optionElement = document.querySelector(`.option[data-value="${userAnswer}"]`);
+                if (optionElement) {
+                    optionElement.classList.add('selected');
+                }
+            } else {
+                // 多选题
+                userAnswer.split('').forEach(value => {
+                    const optionElement = document.querySelector(`.option[data-value="${value}"]`);
+                    if (optionElement) {
+                        optionElement.classList.add('selected');
+                    }
+                });
+            }
+        }
+
+        // 选择单选题选项
+        function selectOption(optionElement) {
+            // 清除之前的选择
+            document.querySelectorAll('.option.selected').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 选择当前选项
+            optionElement.classList.add('selected');
+        }
+
+        // 切换多选题选项
+        function toggleOption(optionElement) {
+            optionElement.classList.toggle('selected');
+        }
+
+        // 检查答案
+        function checkAnswer() {
+            const question = questions[currentQuestionIndex];
+            let userAnswer = '';
+            
+            if (question.type === 'single') {
+                // 单选题
+                const selectedOption = document.querySelector('.option.selected');
+                if (!selectedOption) {
+                    alert('请选择一个答案');
+                    return;
+                }
+                userAnswer = selectedOption.dataset.value;
+            } else {
+                // 多选题
+                const selectedOptions = document.querySelectorAll('.option.selected');
+                if (selectedOptions.length === 0) {
+                    alert('请至少选择一个答案');
+                    return;
+                }
+                
+                // 将选项按字母顺序排序
+                userAnswer = Array.from(selectedOptions)
+                    .map(opt => opt.dataset.value)
+                    .sort()
+                    .join('');
+            }
+            
+            // 记录用户答案
+            userAnswers[currentQuestionIndex] = userAnswer;
+            
+            // 检查答案是否正确
+            const isCorrect = userAnswer === question.answer;
+            
+            // 更新题目状态
+            questionStatus[currentQuestionIndex] = isCorrect;
+            
+            // 更新统计信息
+            if (isCorrect) {
+                correctCount++;
+                correctAnswersElement.textContent = correctCount;
+            } else {
+                incorrectCount++;
+                incorrectAnswersElement.textContent = incorrectCount;
+            }
+            
+            // 显示反馈
+            showFeedback(isCorrect, question.answer);
+        }
+
+        // 显示反馈
+        function showFeedback(isCorrect, correctAnswer) {
+            if (isCorrect) {
+                feedbackElement.textContent = '✓ 回答正确！';
+                feedbackElement.classList.add('correct');
+            } else {
+                feedbackElement.textContent = `✗ 回答错误！正确答案是: ${correctAnswer}`;
+                feedbackElement.classList.add('incorrect');
+                
+                // 高亮显示正确答案
+                document.querySelectorAll('.option').forEach(opt => {
+                    if (correctAnswer.includes(opt.dataset.value)) {
+                        opt.classList.add('correct');
+                    }
+                });
+                
+                // 高亮显示错误答案（如果是多选题）
+                if (questions[currentQuestionIndex].type === 'multiple') {
+                    document.querySelectorAll('.option.selected').forEach(opt => {
+                        if (!correctAnswer.includes(opt.dataset.value)) {
+                            opt.classList.add('incorrect');
+                        }
+                    });
+                }
+            }
+            
+            feedbackElement.style.display = 'block';
+            submitButton.style.display = 'none';
+            nextQuestionButton.style.display = 'block';
+        }
+
+        // 加载下一题
+        function loadNextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        // 加载上一题
+        function loadPrevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        // 显示跳转题目弹窗
+        function showJumpModal() {
+            // 清空题目网格
+            questionsGrid.innerHTML = '';
+            
+            // 生成题目按钮
+            questions.forEach((question, index) => {
+                const questionItem = document.createElement('div');
+                questionItem.className = 'question-item';
+                questionItem.textContent = question.number;
+                
+                // 设置题目状态样式
+                if (index === currentQuestionIndex) {
+                    questionItem.classList.add('current');
+                }
+                
+                if (questionStatus[index] === true) {
+                    questionItem.classList.add('correct');
+                } else if (questionStatus[index] === false) {
+                    questionItem.classList.add('incorrect');
+                } else {
+                    questionItem.classList.add('not-attempted');
+                }
+                
+                // 添加点击事件
+                questionItem.addEventListener('click', () => {
+                    currentQuestionIndex = index;
+                    loadQuestion(currentQuestionIndex);
+                    closeJumpModal();
+                });
+                
+                questionsGrid.appendChild(questionItem);
+            });
+            
+            // 显示弹窗
+            jumpModal.style.display = 'flex';
+        }
+
+        // 关闭跳转题目弹窗
+        function closeJumpModal() {
+            jumpModal.style.display = 'none';
+        }
+
+        // 显示结果
+        function showResults() {
+            questionNumberElement.textContent = '完成！';
+            questionTextElement.textContent = `您已完成所有题目。正确: ${correctCount}, 错误: ${incorrectCount}, 正确率: ${((correctCount / questions.length) * 100).toFixed(2)}%`;
+            optionsContainer.innerHTML = '';
+            feedbackElement.style.display = 'none';
+            submitButton.style.display = 'none';
+            nextQuestionButton.style.display = 'none';
+            prevButton.style.display = 'none';
+            nextButton.style.display = 'none';
+            jumpButton.style.display = 'none';
+            
+            // 创建重新开始按钮
+            const restartButton = document.createElement('button');
+            restartButton.textContent = '重新开始';
+            restartButton.addEventListener('click', () => {
+                location.reload();
+            });
+            optionsContainer.appendChild(restartButton);
+        }
+
+        // 初始化应用
+        window.onload = init;
+    </script>
+</body>
+</html>
